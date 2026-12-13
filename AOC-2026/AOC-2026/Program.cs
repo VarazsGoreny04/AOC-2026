@@ -1,1 +1,17 @@
-﻿
+﻿using AOC_2026;
+
+/*Console.WriteLine("1:");
+One.First();
+One.Second();
+
+Console.WriteLine("2:");
+Two.First();
+Two.Second();
+
+Console.WriteLine("3:");
+Three.First();
+Three.Second();*/
+
+Console.WriteLine("4:");
+Four.First();
+Four.Second();
