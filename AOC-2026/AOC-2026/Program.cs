@@ -12,6 +12,6 @@ Console.WriteLine("3:");
 Three.First();
 Three.Second();*/
 
-Console.WriteLine("4:");
+/*Console.WriteLine("4:");
 Four.First();
-Four.Second();
+Four.Second();*/

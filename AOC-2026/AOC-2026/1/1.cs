@@ -1,4 +1,8 @@
-﻿namespace AOC_2026;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace AOC_2026;
 
 public class One
 {

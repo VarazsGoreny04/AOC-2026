@@ -1,4 +1,9 @@
-﻿namespace AOC_2026;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace AOC_2026;
 
 public class Three
 {
