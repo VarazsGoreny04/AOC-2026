@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace AOC_2026;
 
-public class Three
+public static class Three
 {
 	public static void First()
 	{

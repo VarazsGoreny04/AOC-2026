@@ -3,7 +3,7 @@ using System.IO;
 
 namespace AOC_2026;
 
-public class Two
+public static class Two
 {
 	public static void First()
 	{

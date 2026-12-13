@@ -1,4 +1,5 @@
 ﻿using AOC_2026;
+using System;
 
 /*Console.WriteLine("1:");
 One.First();
@@ -15,3 +16,7 @@ Three.Second();*/
 /*Console.WriteLine("4:");
 Four.First();
 Four.Second();*/
+
+Console.WriteLine("5:");
+Five.First();
+Five.Second();

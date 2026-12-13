@@ -4,7 +4,7 @@ using System.IO;
 
 namespace AOC_2026;
 
-public class One
+public static class One
 {
 	public static void First()
 	{
