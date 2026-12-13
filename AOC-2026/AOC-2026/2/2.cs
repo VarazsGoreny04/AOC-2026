@@ -12,10 +12,9 @@ public class Two
 			sr.Close();
 
 			uint prev = 0;
-			uint next;
 			foreach (char instruction in instructions)
 			{
-				next = instruction switch
+				uint next = instruction switch
 				{
 					'r' => 0,
 					'o' => 1,
@@ -40,6 +39,27 @@ public class Two
 		string instructions = sr.ReadLine()!;
 		sr.Close();
 
-		Console.WriteLine(instructions.Length * 6 - 5);
+		uint[] numberCounts = [0, 0, 0, 0, 0, 0];
+		foreach (char instruction in instructions)
+		{
+			int index = instruction switch
+			{
+				'r' => 0,
+				'o' => 1,
+				'y' => 2,
+				'g' => 3,
+				'b' => 4,
+				'v' => 5,
+				_ => throw new Exception()
+			};
+
+			++numberCounts[index];
+		}
+
+		uint minus = 5;
+		for (int i = 1; i < 6 && numberCounts[i] == 0; ++i)
+			--minus;
+
+		Console.WriteLine(instructions.Length * 6 - minus);
 	}
 }
