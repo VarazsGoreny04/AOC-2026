@@ -29,8 +29,12 @@ public static class Four
 				{
 					int i = Math.Max(items.DistinctBy(x => x.Key).Count(), 1);
 					IEnumerable<(char, int)> selected;
-					while (i < lineLength && (selected = items.Select(x => (x.Key, Index: x.Index % i)).Distinct()).DistinctBy(x => x.Item2).Count() != selected.Count())
+
+					while (i < lineLength &&
+						(selected = items.Select(x => (x.Key, Index: x.Index % i)).Distinct()).DistinctBy(x => x.Item2).Count() != selected.Count())
+					{ 
 						++i;
+					}
 
 					result += (uint)i;
 				}

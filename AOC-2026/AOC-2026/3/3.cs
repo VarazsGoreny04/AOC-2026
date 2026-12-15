@@ -7,37 +7,42 @@ namespace AOC_2026;
 
 public static class Three
 {
-	public static void First()
+	private static int[][] Read(string fileName)
 	{
 		List<List<int>> treeList = [];
 
+		StreamReader sr = new(fileName);
+
+		string? line;
+		while ((line = sr.ReadLine()) != null)
 		{
-			StreamReader sr = new("3/3.txt");
+			List<int> indices = [];
 
-			string? line;
-			while ((line = sr.ReadLine()) != null)
+			int lineLength = line.Length;
+			for (int i = 0; i < lineLength; ++i)
 			{
-				List<int> indices = [];
-
-				int lineLength = line.Length;
-				for (int i = 0; i < lineLength; ++i)
-				{
-					if (line[i] == '#')
-						indices.Add(i);
-				}
-
-				treeList.Add(indices);
+				if (line[i] == '#')
+					indices.Add(i);
 			}
 
-			sr.Close();
+			treeList.Add(indices);
 		}
 
-		int[][] trees = new int[treeList.Count][];
+		sr.Close();
+
+		int[][] result = new int[treeList.Count][];
+
+		int rows = result.Length;
+		for (int row = 0; row < rows; ++row)
+			result[row] = [.. treeList[row]];
+
+		return result;
+	}
+
+	public static void First()
+	{
+		int[][] trees = Read("3/3.txt");
 		int rows = trees.Length;
-		{
-			for (int row = 0; row < rows; ++row)
-				trees[row] = [.. treeList[row]];
-		}
 
 		int result = 0;
 		{
@@ -64,35 +69,8 @@ public static class Three
 
 	public static void Second()
 	{
-		List<List<int>> treeList = [];
-
-		{
-			StreamReader sr = new("3/3.txt");
-
-			string? line;
-			while ((line = sr.ReadLine()) != null)
-			{
-				List<int> indices = [];
-
-				int lineLength = line.Length;
-				for (int i = 0; i < lineLength; ++i)
-				{
-					if (line[i] == '#')
-						indices.Add(i);
-				}
-
-				treeList.Add(indices);
-			}
-
-			sr.Close();
-		}
-
-		int[][] trees = new int[treeList.Count][];
+		int[][] trees = Read("3/3.txt");
 		int rows = trees.Length;
-		{
-			for (int row = 0; row < rows; ++row)
-				trees[row] = [.. treeList[row]];
-		}
 
 		int result = 0;
 		{

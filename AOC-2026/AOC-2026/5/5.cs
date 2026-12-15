@@ -34,18 +34,18 @@ public static partial class Five
 		};
 	}
 
+	private static Func<string, string>[] Read(string fileName)
+	{
+		StreamReader sr = new("5/5.txt");
+		string instructions = sr.ReadLine()!;
+		sr.Close();
+
+		return [.. instructions.Replace("[", "").Replace("]", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(FunctionFromString)];
+	}
+
 	public static void First()
 	{
-		Func<string, string>[] functions;
-
-		{
-			StreamReader sr = new("5/5.txt");
-			string instructions = sr.ReadLine()!;
-			sr.Close();
-
-			functions = [.. instructions.Replace("[", "").Replace("]", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(FunctionFromString)];
-		}
-
+		Func<string, string>[] functions = Read("5/5.txt");
 		HashSet<string> options = ["0"];
 
 		{
@@ -74,16 +74,7 @@ public static partial class Five
 
 	public static void Second()
 	{
-		Func<string, string>[] functions;
-
-		{
-			StreamReader sr = new("5/5.txt");
-			string instructions = sr.ReadLine()!;
-			sr.Close();
-
-			functions = [.. instructions.Replace("[", "").Replace("]", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(FunctionFromString)];
-		}
-
+		Func<string, string>[] functions = Read("5/5.txt");
 		HashSet<string> options = ["0"];
 
 		{
