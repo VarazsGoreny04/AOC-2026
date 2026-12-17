@@ -24,3 +24,7 @@ Five.Second();
 Console.WriteLine("6:");
 Six.First();
 Six.Second();
+
+Console.WriteLine("7:");
+Seven.First();
+Seven.Second();

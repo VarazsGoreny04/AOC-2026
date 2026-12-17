@@ -246,7 +246,7 @@ public static class Six
 
 				if (found)
 				{
-					Console.WriteLine($"{result.X}, {result.Y}");
+					Console.WriteLine($"{result.X},{result.Y}");
 
 					return;
 				}
