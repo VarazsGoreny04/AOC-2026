@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -25,51 +27,70 @@ public class Eight
 		return (seed, start, length);
 	}
 
-	private static string MakeString(string seed, long start, long length)
+	private static string GetString(string seed, long start, long length)
 	{
-		const long END_RECURSION = 12; // a fairly small number te end the recursion on
+		static long IndexToIterations(long index, long seedLength) => (long)Math.Ceiling((Math.Sqrt(8 * (index - seedLength) + 1) - 1d) / 2d);
+		static long IterationsToIndex(long iterations, long seedLength) => iterations * (iterations + 1) / 2 + seedLength;
 
-		static double IndexToIterations(long index) => (Math.Sqrt(8 * index + 1) - 1d) / 2d;
-		static long IndexToIterationsFloor(long index) => (long)IndexToIterations(index);
-		static long IndexToIterationsCeiling(long index) => (long)Math.Ceiling(IndexToIterations(index));
-
-		static long IterationsToIndex(long iterations) => iterations * (iterations + 1) / 2;
-
-		long end = start + length;
-
+		static string MakeString(string seed, int length)
 		{
-			long endIteration = IndexToIterationsCeiling(end);
-			if (endIteration >= END_RECURSION)
 			{
-				long startIteration = IndexToIterationsFloor(start);
+				int addNext = 1;
+				int iteration = 0;
 
-				seed = MakeString(seed, startIteration, endIteration - startIteration);
-
-				long startOfStartIteration = IterationsToIndex(startIteration);
-				start -= startOfStartIteration;
-				end -= startOfStartIteration;
+				while (seed.Length < length)
+					seed += new string([.. seed[iteration..(iteration++ + addNext++)].Reverse()]);
 			}
+
+			return seed;
 		}
-/*
-abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
-abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
-*/
+
+		static string NextString(string seed, int addNext)
 		{
-			int index = 0;
-			int addNext = 1;
+			if (addNext < 1 || addNext > seed.Length)
+				throw new Exception();
 
-			while (seed.Length < end)
-				seed += new string([.. seed[index..(index++ + addNext++)].Reverse()]);
+			string result = string.Empty;
+
+			{
+				int index = 0;
+
+				while (index + addNext <= seed.Length)
+					result += new string([.. seed[index..(index++ + addNext++)].Reverse()]);
+			}
+
+			return result;
 		}
 
-		return seed[(int)start..(int)(start + length)];
+		List<(long Start, long End)> toCalculate = [(start, start + length - 1)];
+
+		while (toCalculate[^1].Start > seed.Length)
+		{
+			long startIteration = IndexToIterations(toCalculate[^1].Start, seed.Length);
+			long endIteration = IndexToIterations(toCalculate[^1].End, seed.Length);
+
+			toCalculate.Add((startIteration, endIteration * 2 - 1));
+		}
+
+		string nextString = MakeString(seed, (int)toCalculate[^1].End)[(int)(toCalculate[^1].Start - 1)..(int)toCalculate[^1].End];
+
+		for (int i = toCalculate.Count - 1; i > 0; --i)
+		{
+			long startOfStartIteration = IterationsToIndex(toCalculate[i].Start - 1, seed.Length) + 1;
+
+			string a = NextString(nextString, (int)toCalculate[i].Start);
+
+			nextString = a[(int)(toCalculate[i - 1].Start - startOfStartIteration)..(int)(toCalculate[i - 1].End - startOfStartIteration + 1)];
+		}
+
+		return nextString;
 	}
 
 	public static void First()
 	{
-		(string seed, int start, int length) = Read("8/8.txt");
+		(string seed, long start, int length) = Read("8/8.txt");
 
-		string result = MakeString(seed, start - 1, length);
+		string result = GetString(seed, start, length);
 
 		Console.WriteLine(result);
 	}
@@ -78,9 +99,9 @@ abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
 	{
 		(string seed, long start, int length) = Read("8/8.txt");
 
-		//start += 100000000000000;
+		start += 100_000_000_000_000;
 
-		string result = MakeString(seed, start - 1, length);
+		string result = GetString(seed, start, length);
 
 		Console.WriteLine(result);
 	}

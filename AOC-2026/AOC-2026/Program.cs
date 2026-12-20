@@ -30,5 +30,5 @@ Seven.First();
 Seven.Second();*/
 
 Console.WriteLine("8:");
-//Eight.First();
+Eight.First();
 Eight.Second();
