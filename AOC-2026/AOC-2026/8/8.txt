@@ -1,0 +1,7 @@
+﻿Seed: abcde
+Password start: 60
+Password length: 8
+
+Seed: nhvfdcbj
+Password start: 1241
+Password length: 16
