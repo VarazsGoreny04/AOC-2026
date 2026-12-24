@@ -27,6 +27,9 @@ public static class Nine
 		None = Top | Bottom | Left | Right,
 	}
 
+	private const byte DIRECTION_START = 0;
+	private const byte DIRECTION_END = 4;
+
 	class Node(Point point, Connection connection)
 	{
 		public Point Point = point;
@@ -207,26 +210,23 @@ public static class Nine
 
 		static Connection NextConnection(Connection connections)
 		{
-			const byte END = 8;
+			int temp = 1 << (DIRECTION_END - 1);
 
-			byte connectionsByte = (byte)connections;
-			byte temp = 1;
-
-			for (byte i = 0; i <= END && !Convert.ToBoolean(temp & connectionsByte); ++i)
-				temp <<= 1;
+			for (int i = DIRECTION_START; i < DIRECTION_END && !Convert.ToBoolean(temp & (int)connections); ++i)
+				temp >>= 1;
 
 			return (Connection)temp;
 		}
 
 		static Connection InvertDirection(Connection connection)
 		{
-			byte topBottom = (byte)(Connection.Top | Connection.Bottom);
-			byte leftRight = (byte)(Connection.Left | Connection.Right);
+			int topBottom = (int)(Connection.Top | Connection.Bottom);
+			int leftRight = (int)(Connection.Left | Connection.Right);
 
-			if (Convert.ToBoolean((byte)connection & topBottom))
-				return (Connection)((byte)connection ^ topBottom);
-			else if (Convert.ToBoolean((byte)connection & leftRight))
-				return (Connection)((byte)connection ^ leftRight);
+			if (Convert.ToBoolean((int)connection & topBottom))
+				return (Connection)((int)connection ^ topBottom);
+			else if (Convert.ToBoolean((int)connection & leftRight))
+				return (Connection)((int)connection ^ leftRight);
 
 			return Connection.Obstruction;
 		}
@@ -249,23 +249,55 @@ public static class Nine
 					};
 				}
 
+				static Connection GetConnectionsAtPoint(Connection[,] matrix, Point point, Connection from)
+				{
+					if (!BoundCheck(matrix.GetLength(0), matrix.GetLength(1), point.Y, point.X))
+						return Connection.Obstruction;
+
+					Connection connection = matrix[point.Y, point.X];
+
+					if (!Convert.ToBoolean((int)(connection & from)))
+						return Connection.Obstruction;
+
+					if (connection != Connection.None)
+						return DeleteFromOptions(connection, from);
+
+					int mandatory = 0;
+					int result = 0;
+					{
+						int temp = 1;
+
+						for (byte i = DIRECTION_START; i < DIRECTION_END; ++i)
+						{
+							Point sidePoint = ApplyDirectionToPoint(point, (Connection)temp);
+
+							if (!Convert.ToBoolean(temp & (int)from) &&
+								BoundCheck(matrix.GetLength(0), matrix.GetLength(1), sidePoint.Y, sidePoint.X) &&
+								Convert.ToBoolean(matrix[sidePoint.Y, sidePoint.X] & InvertDirection((Connection)temp)))
+							{
+								if (matrix[sidePoint.Y, sidePoint.X] is not Connection.None)
+									mandatory |= temp;
+
+								result |= temp;
+							}
+
+							temp <<= 1;
+						}
+					}
+
+					return (Connection)(Convert.ToBoolean(mandatory) ? mandatory : result);
+				}
+
 				Point newPoint = ApplyDirectionToPoint(from, to);
 
-				if (!BoundCheck(matrix.GetLength(0), matrix.GetLength(1), newPoint.Y, newPoint.X))
-					return null;
+				Connection connectionAtNewPoint = GetConnectionsAtPoint(matrix, newPoint, InvertDirection(to));
 
-				Connection connectionAtNewPoint = matrix[newPoint.Y, newPoint.X];
-				Connection invertedDirection = InvertDirection(to);
-
-				if (!Convert.ToBoolean((byte)(connectionAtNewPoint & invertedDirection)))
-					return null;
-
-				return new Node(newPoint, connectionAtNewPoint ^ invertedDirection);
+				return connectionAtNewPoint is not Connection.Obstruction ? new Node(newPoint, connectionAtNewPoint) : null;
 			}
 
 			Connection to;
 			Node? newNode;
-			bool failedBoundCheck;
+			bool failed;
 
 			do
 			{
@@ -276,11 +308,11 @@ public static class Nine
 
 				newNode = CreateNode(matrix, point, to);
 
-				failedBoundCheck = newNode is null || line.Any(x => x.Point == newNode.Point);
+				failed = newNode is null || line.Any(x => x.Point == newNode.Point);
 
-				if (failedBoundCheck)
+				if (failed)
 					possibilities = DeleteFromOptions(possibilities, to);
-			} while (failedBoundCheck);
+			} while (failed);
 
 			return newNode;
 		}
