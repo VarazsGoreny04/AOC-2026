@@ -27,8 +27,12 @@ Six.Second();
 
 Console.WriteLine("7:");
 Seven.First();
-Seven.Second();*/
+Seven.Second();
 
 Console.WriteLine("8:");
 Eight.First();
-Eight.Second();
+Eight.Second();*/
+
+Console.WriteLine("9:");
+Nine.First();
+//Nine.Second();

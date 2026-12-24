@@ -1,12 +1,11 @@
-﻿using Microsoft.VisualBasic;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
 namespace AOC_2026;
 
-public class Eight
+public static class Eight
 {
 	private static (string Seed, int Start, int Length) Read(string fileName)
 	{
@@ -62,25 +61,24 @@ public class Eight
 			return result;
 		}
 
-		List<(long Start, long End)> toCalculate = [(start, start + length - 1)];
+		List<(long Start, long End)> substrings = [(start, start + length - 1)];
 
-		while (toCalculate[^1].Start > seed.Length)
+		while (substrings[^1].Start > seed.Length)
 		{
-			long startIteration = IndexToIterations(toCalculate[^1].Start, seed.Length);
-			long endIteration = IndexToIterations(toCalculate[^1].End, seed.Length);
+			long startIteration = IndexToIterations(substrings[^1].Start, seed.Length);
+			long endIteration = IndexToIterations(substrings[^1].End, seed.Length);
 
-			toCalculate.Add((startIteration, endIteration * 2 - 1));
+			substrings.Add((startIteration, endIteration * 2 - 1));
 		}
 
-		string nextString = MakeString(seed, (int)toCalculate[^1].End)[(int)(toCalculate[^1].Start - 1)..(int)toCalculate[^1].End];
+		string nextString = MakeString(seed, (int)substrings[^1].End)[(int)(substrings[^1].Start - 1)..(int)substrings[^1].End];
 
-		for (int i = toCalculate.Count - 1; i > 0; --i)
+		for (int i = substrings.Count - 1; i > 0; --i)
 		{
-			long startOfStartIteration = IterationsToIndex(toCalculate[i].Start - 1, seed.Length) + 1;
+			long startFromIteration = IterationsToIndex(substrings[i].Start - 1, seed.Length) + 1;
 
-			string a = NextString(nextString, (int)toCalculate[i].Start);
-
-			nextString = a[(int)(toCalculate[i - 1].Start - startOfStartIteration)..(int)(toCalculate[i - 1].End - startOfStartIteration + 1)];
+			nextString = NextString(nextString, (int)substrings[i].Start)
+				[(int)(substrings[i - 1].Start - startFromIteration)..(int)(substrings[i - 1].End - startFromIteration + 1)];
 		}
 
 		return nextString;

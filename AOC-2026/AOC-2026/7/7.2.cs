@@ -49,7 +49,7 @@ public static partial class Seven
 			StreamReader sr = new(fileName);
 
 			string? line;
-			while ((line = sr.ReadLine()) != null && line != "")
+			while ((line = sr.ReadLine()) != null)
 				result.Add(DataFromString(line));
 
 			sr.Close();
